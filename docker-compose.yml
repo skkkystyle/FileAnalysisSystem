@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5432:5432"
+
+  filestorage:
+    build: ./file-storage-service
+    container_name: filestorage
+    ports:
+      - "8081:8081"
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/postgres
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: pass
+
+  fileanalysis:
+    build: ./file-analysis-service
+    container_name: fileanalysis
+    ports:
+      - "8082:8082"
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/postgres
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: pass
+
+  api-gateway:
+    build: ./api-gateway-service
+    container_name: apigateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - filestorage
+      - fileanalysis
